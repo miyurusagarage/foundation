@@ -1,0 +1,87 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Foundation",
+  "version": "0.1.0",
+  "identifier": "app.foundation.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev:web",
+    "beforeBuildCommand": "npm run build:ui",
+    "devUrl": "http://127.0.0.1:5287",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Foundation",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 1060,
+        "minHeight": 680,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "trafficLightPosition": { "x": 18, "y": 24 },
+        "hiddenTitle": true,
+        "transparent": true
+      },
+      {
+        "label": "quick-capture",
+        "title": "Quick Capture",
+        "url": "index.html?window=quick-capture",
+        "width": 650,
+        "height": 360,
+        "resizable": false,
+        "fullscreen": false,
+        "center": true,
+        "visible": false,
+        "focus": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false
+      },
+      {
+        "label": "now-pip",
+        "title": "Now",
+        "url": "index.html?window=now-pip",
+        "width": 240,
+        "height": 160,
+        "minWidth": 240,
+        "minHeight": 160,
+        "maxWidth": 360,
+        "maxHeight": 240,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false,
+        "focus": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visibleOnAllWorkspaces": true,
+        "shadow": true
+      }
+    ],
+    "security": {
+      "capabilities": ["main"],
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; object-src 'none'; frame-src 'self' data: blob:; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "resources": {
+      "generated/model-runtime": "model-runtime"
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "category": "Productivity",
+    "shortDescription": "A local shell for first-party and generated apps",
+    "longDescription": "Foundation hosts Docket, Canvas, and capability-scoped generated apps over local persistent services."
+  }
+}

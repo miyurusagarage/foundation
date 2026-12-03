@@ -1,0 +1,39 @@
+{
+  "name": "foundation",
+  "version": "0.1.0",
+  "description": "A calm, local-first home for your notes, tasks, and the apps you build.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/miyurusagarage/foundation.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cargo build -p docket-mcp && tauri dev",
+    "dev:web": "vite",
+    "live": "node scripts/live-ui.mjs",
+    "build": "node scripts/tauri-build.mjs",
+    "build:local": "node scripts/tauri-build.mjs --local-signing",
+    "build:ui": "tsc --noEmit && vite build && node scripts/prepare-mcp.mjs && node scripts/prepare-model-runtime.mjs",
+    "check": "tsc --noEmit && cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "test": "node --test scripts/*.test.mjs && cargo test --workspace --all-targets --locked",
+    "mcp": "cargo run -p docket-mcp --",
+    "tauri": "tauri",
+    "postinstall": "node scripts/prepare-model-runtime.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.218",
+    "@tauri-apps/api": "^2.11.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.4",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7"
+  }
+}

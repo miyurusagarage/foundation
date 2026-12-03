@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+target/
+
+# Generated during install and build
+src-tauri/binaries/
+src-tauri/generated/
+src-tauri/gen/
+
+# Local tooling and OS files
+.claude/
+.vite/
+.DS_Store
+.env
+.env.*

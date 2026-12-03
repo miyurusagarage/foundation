@@ -1,0 +1,161 @@
+/* ============================================================
+   NOW — a deliberately playful corner of an instrument-like app.
+   Big, bright, blobby bubbles; one is the current focus.
+   ============================================================ */
+
+.now-coral { --now-fill: #ff8a70; --now-deep: #de573c; --now-blob: 56% 44% 52% 48% / 48% 56% 44% 52%; }
+.now-sun   { --now-fill: #ffcd4d; --now-deep: #d99f1a; --now-blob: 44% 56% 46% 54% / 56% 44% 56% 44%; }
+.now-mint  { --now-fill: #56dba8; --now-deep: #22a676; --now-blob: 52% 48% 58% 42% / 44% 52% 48% 56%; }
+.now-sky   { --now-fill: #6dbbff; --now-deep: #2f86d8; --now-blob: 48% 52% 44% 56% / 52% 48% 52% 48%; }
+.now-grape { --now-fill: #bd9cff; --now-deep: #865ce3; --now-blob: 58% 42% 50% 50% / 50% 58% 42% 50%; }
+:root { --now-ink: #1d1630; }
+
+/* ---------- Canvas ---------- */
+.nowCanvas {
+  --now-size: 136px;
+  --now-edge-x: 96px;
+  --now-edge-y: 92px;
+  position: relative;
+  height: clamp(270px, 36vh, 380px);
+  margin-bottom: var(--s5);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  background-color: var(--mat-card);
+  background-image: radial-gradient(var(--line-strong) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  box-shadow: 0 0 0 .5px var(--mat-stroke-strong), var(--shadow-card);
+  transition: background-color var(--motion-fast) var(--ease-ui), outline-color var(--motion-fast) var(--ease-ui);
+}
+.nowCanvas.drop-add { outline: 2px dashed var(--accent); outline-offset: -2px; background-color: var(--accent-soft); }
+.nowCanvas.drop-full { outline: 2px dashed var(--bad-dot); outline-offset: -2px; background-color: var(--bad-soft); }
+
+.nowCanvasLabel { position: absolute; z-index: 4; top: 14px; left: 18px; display: flex; align-items: baseline; gap: var(--s2); pointer-events: none; }
+.nowCanvasLabel strong { font-size: var(--t-lead); font-weight: 700; letter-spacing: -.01em; }
+.nowCanvasLabel span { color: var(--text-3); font-family: var(--sans); font-size: var(--t-meta); }
+
+.nowCanvasEmpty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s2); color: var(--text-3); pointer-events: none; }
+.nowCanvasEmpty span { display: grid; width: 64px; height: 64px; place-items: center; border: 2px dashed var(--line-strong); border-radius: 50%; }
+.nowCanvasEmpty span svg { width: 22px; }
+.nowCanvasEmpty p { margin: 0; font-size: var(--t-lead); font-weight: 560; }
+
+.nowCanvasHint, .nowCanvasDropHint { position: absolute; z-index: 4; bottom: 12px; left: 50%; margin: 0; translate: -50% 0; color: var(--text-3); font-size: var(--t-aux); white-space: nowrap; pointer-events: none; }
+.nowCanvasDropHint { color: var(--accent-text); font-weight: 650; }
+.nowCanvas.drop-full .nowCanvasDropHint { color: var(--bad-text); }
+
+/* ---------- Bubbles ---------- */
+.nowBubble {
+  position: absolute;
+  z-index: 1;
+  left: clamp(var(--now-edge-x), var(--x), calc(100% - var(--now-edge-x)));
+  top: clamp(var(--now-edge-y), var(--y), calc(100% - var(--now-edge-y)));
+  width: var(--now-size);
+  height: var(--now-size);
+  translate: -50% -50%;
+  transition: scale .34s cubic-bezier(.34, 1.56, .64, 1), opacity .2s ease;
+}
+.nowBubble.active { z-index: 2; scale: 1.26; }
+.nowBubble.moving { z-index: 3; transition: none; }
+.nowCanvas.focused .nowBubble:not(.active) { scale: .84; opacity: .5; }
+.nowCanvas.focused .nowBubble:not(.active):hover,
+.nowCanvas.focused .nowBubble:not(.active):focus-within { opacity: .95; }
+
+.nowBubbleBody {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 18px;
+  border: 0;
+  border-radius: var(--now-blob);
+  background: var(--now-fill);
+  color: var(--now-ink);
+  box-shadow: inset 0 -7px 0 var(--now-deep), 0 16px 28px -14px var(--now-deep);
+  touch-action: none;
+  animation: nowBob 5.6s ease-in-out var(--bob-delay, 0s) infinite;
+  transition: scale .16s ease, box-shadow .16s ease;
+}
+.nowBubbleBody:hover { scale: 1.05; }
+.nowBubbleBody:active { scale: .95; box-shadow: inset 0 -3px 0 var(--now-deep), 0 8px 16px -10px var(--now-deep); }
+.nowBubbleBody:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 4px; }
+.nowBubbleBody strong { display: -webkit-box; overflow: hidden; font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.nowBubbleBody span { font-family: var(--sans); font-size: var(--t-meta); opacity: .72; }
+.nowBubble.active .nowBubbleBody { animation: nowBreathe 3.4s ease-in-out infinite; }
+.nowBubble.moving .nowBubbleBody { animation: none; cursor: grabbing; }
+
+.nowBubbleRemove, .nowBubbleDone { position: absolute; display: grid; place-items: center; padding: 0; border-radius: 50%; box-shadow: var(--shadow-md); }
+.nowBubbleRemove { top: 4px; right: 4px; width: 24px; height: 24px; border: 1px solid var(--line); background: var(--bg-panel); color: var(--text-2); opacity: 0; transition: opacity .15s ease; }
+.nowBubbleRemove svg { width: 13px; }
+.nowBubble:hover .nowBubbleRemove, .nowBubble:focus-within .nowBubbleRemove { opacity: 1; }
+.nowBubbleRemove:hover { color: var(--text-1); }
+.nowBubbleDone { bottom: -10px; left: 50%; width: 30px; height: 30px; translate: -50% 0; border: 2px solid var(--now-deep); background: var(--bg-panel); color: var(--ok-text); }
+.nowBubbleDone svg { width: 15px; }
+.nowBubbleDone:hover { background: var(--ok-soft); }
+
+@keyframes nowBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@keyframes nowBreathe {
+  0%, 100% { box-shadow: inset 0 -7px 0 var(--now-deep), 0 16px 28px -14px var(--now-deep), 0 0 0 0 color-mix(in srgb, var(--now-fill) 40%, transparent); }
+  50% { box-shadow: inset 0 -7px 0 var(--now-deep), 0 16px 28px -14px var(--now-deep), 0 0 0 12px color-mix(in srgb, var(--now-fill) 0%, transparent); }
+}
+
+/* A task row that is on Now carries its bubble's color. */
+.nowRowDot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--now-fill); box-shadow: inset 0 -2px 0 var(--now-deep); }
+.nowRowDot.active { outline: 2px solid color-mix(in srgb, var(--now-fill) 45%, transparent); outline-offset: 2px; }
+
+/* Dragging a task over the canvas turns its ghost into a pebble. */
+.taskDragGhost.overNow .taskDragGhostSurface { scale: .6; border-radius: var(--r-pill); transform-origin: var(--grab-x, 50%) var(--grab-y, 50%); }
+.taskDragGhostSurface { transition: scale .18s cubic-bezier(.2, .8, .2, 1), border-radius .18s ease; }
+
+/* ---------- Picture-in-picture window ---------- */
+:root[data-window="now-pip"],
+:root[data-window="now-pip"] body,
+:root[data-window="now-pip"] #root { min-width: 0; background: transparent; }
+
+/* Sized for a 240×160 window (360×240 at most); the focus title grows with the window. */
+.nowPip {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  /* Opaque: whatever sits behind the floating window must not show through. */
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font-family: var(--sans);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.nowPip > header { display: flex; flex: none; align-items: center; justify-content: space-between; height: 18px; padding-left: 2px; cursor: grab; }
+.nowPip > header strong { color: var(--text-3); font-family: var(--sans); font-size: var(--t-micro); font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.nowPip > header button { display: grid; width: 20px; height: 20px; place-items: center; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-3); }
+.nowPip > header button:hover { background: var(--bg-hover); color: var(--text-1); }
+.nowPip > header button svg { width: 12px; }
+
+.nowPipActive { min-height: 0; flex: 1; display: grid; align-content: center; gap: 1px; overflow: hidden; padding: 6px 12px 9px; border: 0; border-radius: 11px; background: var(--now-fill); color: var(--now-ink); text-align: left; box-shadow: inset 0 -4px 0 var(--now-deep); }
+.nowPipActive:active { box-shadow: inset 0 -2px 0 var(--now-deep); }
+.nowPipActive strong { display: -webkit-box; overflow: hidden; font-size: clamp(15px, 6.4vw, 19px); font-weight: 700; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.nowPipActive span { font-family: var(--sans); font-size: var(--t-micro); opacity: .72; }
+.nowPipIdle { flex: 1; display: grid; place-items: center; margin: 0; color: var(--text-3); font-size: var(--t-aux); }
+
+.nowPipChoices { display: grid; flex: none; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 5px; }
+.nowPipChoice { height: 24px; overflow: hidden; padding: 0 8px; border: 0; border-radius: 8px; background: var(--now-fill); color: var(--now-ink); font-size: 11px; font-weight: 650; text-align: left; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 -2px 0 var(--now-deep); }
+.nowPipChoice:hover { filter: brightness(1.05); }
+.nowPipChoice:active { box-shadow: inset 0 -1px 0 var(--now-deep); }
+/* Two rows of choices leave room for one line of the focus title at the smallest size. */
+@media (max-height: 190px) {
+  .nowPip:has(.nowPipChoice:nth-child(3)) .nowPipActive strong { -webkit-line-clamp: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nowBubble, .nowBubbleBody, .taskDragGhostSurface { transition: none; }
+  .nowBubbleBody, .nowBubble.active .nowBubbleBody { animation: none; }
+}

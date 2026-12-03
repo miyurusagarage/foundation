@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-macos-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-verify:
+    name: Build, notarize, and verify
+    runs-on: macos-15
+    timeout-minutes: 90
+    environment: foundation-release
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Rust targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependencies
+        run: |
+          npm audit
+          cargo install cargo-audit --locked
+          cargo audit
+
+      - name: Check and test
+        run: |
+          npm run check
+          npm test
+
+      - name: Import Developer ID certificate
+        uses: apple-actions/import-codesign-certs@v7
+        with:
+          p12-file-base64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
+          p12-password: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+
+      - name: Build signed universal release
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: npm run build -- --target universal-apple-darwin
+
+      - name: Package verified app
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            target/universal-apple-darwin/release/bundle/macos/Foundation.app \
+            target/universal-apple-darwin/release/bundle/macos/Foundation-macOS-universal.zip
+          cd target/universal-apple-darwin/release/bundle/macos
+          shasum -a 256 Foundation-macOS-universal.zip > Foundation-macOS-universal.zip.sha256
+
+      - name: Upload release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: Foundation-macOS-universal
+          path: |
+            target/universal-apple-darwin/release/bundle/macos/Foundation-macOS-universal.zip
+            target/universal-apple-darwin/release/bundle/macos/Foundation-macOS-universal.zip.sha256
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Foundation app icon. Body follows the macOS icon grid (824px squircle on a
+       1024px canvas). The mark is an F built from app tiles; the indigo tile is
+       the generated app sitting on the foundation. Regenerate every platform size
+       with: npx tauri icon src-tauri/icons/foundation.svg -o src-tauri/icons -->
+  <defs>
+    <linearGradient id="body" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2C2942"/>
+      <stop offset="1" stop-color="#110F19"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="120" r="620" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8F87FF" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#8F87FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FCF8EF"/>
+      <stop offset="1" stop-color="#E3D8C3"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8A81FF"/>
+      <stop offset="1" stop-color="#5249E2"/>
+    </linearGradient>
+    <filter id="iconShadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".32"/>
+    </filter>
+    <filter id="tileShadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#05040A" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#iconShadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#body)"/>
+  </g>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity=".09" stroke-width="3"/>
+
+  <g filter="url(#tileShadow)">
+    <rect x="254" y="254" width="152" height="152" rx="38" fill="url(#cream)"/>
+    <rect x="436" y="254" width="152" height="152" rx="38" fill="url(#cream)"/>
+    <rect x="618" y="254" width="152" height="152" rx="38" fill="url(#accent)"/>
+    <rect x="254" y="436" width="152" height="152" rx="38" fill="url(#cream)"/>
+    <rect x="436" y="436" width="152" height="152" rx="38" fill="url(#cream)"/>
+    <rect x="254" y="618" width="152" height="152" rx="38" fill="url(#cream)"/>
+  </g>
+</svg>

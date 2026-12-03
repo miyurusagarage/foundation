@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+  "src-tauri",
+  "crates/docket-core",
+  "crates/docket-mcp",
+  "crates/foundation-core",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+anyhow = "1.0"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+directories = "6.0"
+fs2 = "0.4"
+futures-util = "0.3"
+hmac = "0.12"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+regex = "1.12"
+reqwest = { version = "0.13", default-features = false, features = ["form", "json", "rustls", "stream"] }
+rusqlite = { version = "0.43", features = ["bundled", "chrono"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+tokio = { version = "1.49", features = ["macros", "rt-multi-thread", "io-std", "io-util", "net", "signal", "sync", "time"] }
+tokio-util = "0.7"
+toml = "0.9.12"
+uuid = { version = "1.19", features = ["v4", "serde"] }
+webbrowser = "1.0"

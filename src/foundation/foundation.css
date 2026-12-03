@@ -1,0 +1,639 @@
+/* ============================================================
+   Shell: a luminous backdrop, glass chrome, and one floating
+   sheet that holds the work.
+   ============================================================ */
+
+.foundationShell {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  overflow: hidden;
+  background:
+    radial-gradient(1100px 640px at 8% -14%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%),
+    radial-gradient(880px 560px at 104% 4%, var(--glow-2), transparent 60%),
+    radial-gradient(1000px 640px at 72% 120%, var(--glow-3), transparent 64%),
+    var(--bg-app);
+  transition: background-color var(--motion) var(--ease-ui);
+}
+
+.foundationWindowBar {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 180px;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--s4);
+  user-select: none;
+}
+
+/* Painted only in the browser preview; the native window draws its own. */
+.foundationTrafficLights {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-left: 4px;
+}
+
+.foundationTrafficLights span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12);
+}
+
+.foundationTrafficLights span:first-child { background: #ff5f57; }
+.foundationTrafficLights span:nth-child(2) { background: #febc2e; }
+.foundationTrafficLights span:nth-child(3) { background: #28c840; }
+
+.foundationWindowTitle {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--t-aux);
+  font-weight: 500;
+  letter-spacing: var(--track-tight);
+}
+
+.foundationWindowTitle strong {
+  color: var(--text-1);
+  font-weight: 650;
+}
+
+.foundationWindowMark,
+.foundationHomeMark > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(150deg, #34353f, #101116);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 8px rgba(12, 13, 18, .2);
+}
+
+.foundationWindowMark {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-size: 10.5px;
+}
+
+.foundationTitlePart {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foundationTitlePart i {
+  color: var(--text-faint);
+  font-style: normal;
+}
+
+.runtimePill {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--mat-chrome);
+  box-shadow: 0 0 0 .5px var(--mat-stroke);
+  color: var(--text-3);
+  font-size: var(--t-meta);
+  font-weight: 550;
+}
+
+.runtimePill span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn-dot);
+}
+
+.foundationBody {
+  min-height: 0;
+  display: grid;
+  padding: 0 10px 10px 0;
+}
+
+.foundationBody.withSidebar { grid-template-columns: 64px 236px minmax(0, 1fr); }
+.foundationBody.withoutSidebar { grid-template-columns: 64px minmax(0, 1fr); }
+
+/* ---------- App rail ---------- */
+.foundationAppRail {
+  position: relative;
+  z-index: 40;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+
+.foundationHomeMark,
+.foundationAppRailButton,
+.foundationAppsButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color var(--motion-fast) var(--ease-ui), color var(--motion-fast) var(--ease-ui);
+}
+
+.foundationHomeMark > span:first-child {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 15px;
+  transition: transform var(--motion) var(--ease-spring);
+}
+
+.foundationHomeMark:hover > span:first-child { transform: scale(1.06); }
+
+.foundationAppsButton:hover,
+.foundationAppsButton.active {
+  background: var(--mat-chrome);
+  box-shadow: 0 0 0 .5px var(--mat-stroke);
+  color: var(--text-1);
+}
+
+.foundationAppsButton svg { width: 17px; }
+
+/* Full rail width, so the scroll clip doesn't cut the active glow or the indicator. */
+.foundationPinnedApps {
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+  overflow-y: auto;
+  overflow-x: visible;
+  scrollbar-width: none;
+}
+
+.foundationPinnedApps::-webkit-scrollbar { display: none; }
+
+.foundationAppMonogram {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 13%, var(--mat-control));
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 28%, transparent);
+  color: var(--foundation-app-accent, var(--accent-text));
+  font: 650 13.5px var(--display);
+  letter-spacing: -.01em;
+  transition: transform var(--motion) var(--ease-spring), box-shadow var(--motion) var(--ease-ui);
+}
+
+.foundationAppRailButton:hover .foundationAppMonogram { transform: translateY(-1px) scale(1.04); }
+
+.foundationAppRailButton.active .foundationAppMonogram {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 72%, #fff), var(--foundation-app-accent, var(--accent)) 70%);
+  color: var(--foundation-app-accent-fg, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 8px 20px -6px color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 65%, transparent);
+}
+
+.foundationAppRailButton.active::before {
+  position: absolute;
+  left: -11px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--foundation-app-accent, var(--accent));
+  content: "";
+}
+
+.appRailTooltip {
+  position: absolute;
+  z-index: 80;
+  left: 52px;
+  top: 50%;
+  min-width: max-content;
+  display: none;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border-radius: var(--r-lg);
+  background: var(--mat-float);
+  color: var(--text-1);
+  box-shadow: var(--shadow-float);
+  font-size: var(--t-aux);
+  font-weight: 600;
+  text-align: left;
+  -webkit-backdrop-filter: var(--filter-float);
+  backdrop-filter: var(--filter-float);
+}
+
+.appRailTooltip small {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-3);
+  font-size: var(--t-meta);
+  font-weight: 500;
+}
+
+.foundationHomeMark:hover .appRailTooltip,
+.foundationHomeMark:focus-visible .appRailTooltip,
+.foundationAppRailButton:hover .appRailTooltip,
+.foundationAppRailButton:focus-visible .appRailTooltip,
+.foundationAppsButton:hover .appRailTooltip,
+.foundationAppsButton:focus-visible .appRailTooltip {
+  display: block;
+}
+
+/* ---------- Sidebar and sheet ---------- */
+.foundationAppSidebar {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.foundationAppSidebar > .sidebar {
+  border: 0;
+  background: transparent;
+}
+
+.foundationMainSurface {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--mat-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+.foundationMainSurface.withoutTopbar {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.foundationAppTopbar {
+  position: relative;
+  z-index: 30;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s4) 0 var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+
+.foundationAppContent {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Apps launcher ---------- */
+.foundationLauncherBackdrop {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: min(14vh, 120px);
+  background: rgba(12, 13, 20, .18);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  animation: foundationFadeIn var(--motion) var(--ease-ui) both;
+}
+
+.foundationAppsLauncher {
+  width: min(760px, calc(100vw - 96px));
+  max-height: min(680px, calc(100vh - 160px));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--mat-float);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: var(--filter-float);
+  backdrop-filter: var(--filter-float);
+  animation: foundationRise var(--motion) var(--ease-spring) both;
+}
+
+@keyframes foundationFadeIn { from { opacity: 0; } }
+@keyframes foundationRise { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+.foundationLauncherHeader,
+.foundationLauncherFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+}
+
+.foundationLauncherHeader {
+  padding-bottom: var(--s3);
+}
+
+.foundationLauncherHeader h2 {
+  margin: 0;
+  font-size: var(--d-md);
+  font-weight: 680;
+  letter-spacing: var(--track-tighter);
+}
+
+.foundationLauncherHeader .eyebrow {
+  margin-bottom: 2px;
+}
+
+.foundationLauncherSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 38px;
+  margin: 0 var(--s5) var(--s3);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg-field);
+}
+
+
+.foundationLauncherSearch svg {
+  width: 16px;
+  color: var(--text-faint);
+}
+
+.foundationLauncherSearch input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: var(--t-body);
+}
+
+.foundationLauncherContent {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--s5) var(--s5);
+}
+
+.foundationLauncherGroup + .foundationLauncherGroup {
+  margin-top: var(--s5);
+}
+
+.foundationLauncherGroup > p {
+  margin: 0 0 var(--s2);
+  color: var(--text-2);
+  font: 600 var(--t-micro) var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.foundationLauncherGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.foundationLauncherGrid > button {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-panel);
+  text-align: left;
+}
+
+.foundationLauncherGrid > button:hover,
+.foundationLauncherGrid > button:focus-visible {
+  border-color: color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 52%, var(--line));
+  background: color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 5%, var(--bg-panel));
+}
+
+.foundationLauncherGrid > button.active {
+  box-shadow: inset 2px 0 var(--foundation-app-accent, var(--accent));
+}
+
+.foundationLauncherMonogram {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  background: var(--foundation-app-accent, var(--accent));
+  color: #fff;
+  font: 700 var(--t-body) var(--display);
+}
+
+.foundationLauncherAppCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.foundationLauncherAppCopy strong {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--t-body);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foundationLauncherAppCopy small {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foundationLauncherStatus {
+  align-self: start;
+  padding: 2px 5px;
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  color: var(--text-3);
+  font: var(--t-micro) var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.foundationLauncherStatus.installed {
+  background: var(--ok-soft);
+  color: var(--ok-text);
+}
+
+.foundationLauncherEmpty {
+  min-height: 180px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.foundationLauncherEmpty svg {
+  width: 22px;
+  margin-bottom: var(--s2);
+  color: var(--text-faint);
+}
+
+.foundationLauncherEmpty strong {
+  color: var(--text-2);
+  font-size: var(--t-body);
+}
+
+.foundationLauncherEmpty span {
+  margin-top: var(--s1);
+  font-size: var(--t-meta);
+}
+
+.foundationLauncherFooter {
+  border-top: 1px solid var(--line);
+  background: var(--bg-sunken);
+}
+
+.foundationLauncherFooter > span {
+  color: var(--text-3);
+  font-size: var(--t-meta);
+}
+
+.generatedAppHost {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-panel);
+}
+
+.generatedAppFrame {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  background: var(--bg-panel);
+}
+
+.generatedAppLoading {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  background: var(--bg-panel);
+  color: var(--text-3);
+  font-size: var(--t-aux);
+}
+
+.generatedAppLoading > span {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line-strong);
+  border-top-color: var(--foundation-app-accent, var(--accent));
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.generatedAppFailure {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s5);
+  background: var(--bg-panel);
+  color: var(--text-3);
+  text-align: center;
+  font-size: var(--t-aux);
+}
+
+.generatedAppFailure strong {
+  color: var(--text-1);
+  font-size: var(--t-body);
+}
+
+.generatedAppFailure button {
+  margin-top: var(--s1);
+  padding: 6px 12px;
+  border: 1px solid var(--foundation-app-accent, var(--accent));
+  border-radius: var(--r-sm);
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.generatedAppFailure button:hover {
+  background: color-mix(in srgb, var(--foundation-app-accent, var(--accent)) 8%, var(--bg-panel));
+}
+
+.generatedAppFailure button:focus-visible {
+  outline: 2px solid var(--foundation-app-accent, var(--accent));
+  outline-offset: 2px;
+}
+
+@media (max-width: 1240px) {
+  .foundationBody.withSidebar {
+    grid-template-columns: 64px 216px minmax(0, 1fr);
+  }
+
+  .foundationLauncherGrid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .generatedAppLoading > span {
+    animation: none;
+  }
+}
+
+.visuallyHidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 0 !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+@media (forced-colors: active) {
+  .foundationWindowBar,
+  .foundationAppRail,
+  .foundationAppSidebar,
+  .foundationMainSurface,
+  .foundationAppsLauncher {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+}
